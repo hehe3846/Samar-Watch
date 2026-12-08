@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Samar Watch</title>
+<meta name="theme-color" content="#0F6E56">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F3EA; --card:#FFFFFF; --ink:#22201B; --ink2:#4A463E; --muted:#6B675E; --line:#E6DFD0; --line2:#EFE9DC; --sand:#C98A3B; --sand-soft:#FAEEDA;
+  --green:#0F6E56; --green-2:#0B5A46; --green-soft:#E6F3EE;
+  --amber:#A15C07; --amber-soft:#FDF1DE; --red:#B3261E; --red-soft:#FBE9E7;
+  --grey:#6B675E; --grey-soft:#EFEBE3; --blue:#1F5FA0; --blue-soft:#E8F0F9;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--green);text-decoration:none} a:hover{text-decoration:underline}
+svg.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+header{position:sticky;top:0;z-index:1000;background:var(--green);color:#fff}
+.hwrap{max-width:1100px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.logo{width:34px;height:34px;border-radius:9px;background:#ffffff26;display:grid;place-items:center;color:#fff;flex:none}
+.logo svg.ic{width:20px;height:20px}
+.brand h1{font-size:16px;margin:0;font-weight:700;letter-spacing:-.2px}
+.brand p{margin:0;font-size:12px;color:#d7efe7}
+.status{margin-left:auto;font-size:12px;font-weight:500;color:#fff;display:flex;align-items:center;gap:7px;background:#ffffff26;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#9FE1CB}
+.dot.off{background:#F09595}
+.dot.demo{background:#FAC775}
+.tabs{display:none}
+@media (min-width:820px){
+  .tabs{display:flex;gap:2px;margin-left:24px}
+  .tabs a{color:#e3f3ed;font-weight:500;padding:7px 12px;border-radius:8px;display:flex;gap:7px;align-items:center;font-size:14px}
+  .tabs a:hover{background:#ffffff1f;text-decoration:none}
+  .tabs a.on{background:#fff;color:var(--green)}
+  nav#nav{display:none!important}
+  main{padding-bottom:40px!important}
+}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 96px}
+.pagehead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:2px 0 14px}
+.pagehead h2{font-size:20px;margin:0;font-weight:700;letter-spacing:-.3px}
+.pagehead p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.banner{display:flex;gap:10px;align-items:center;background:var(--amber-soft);border:1px solid #F3D3A1;padding:9px 12px;border-radius:10px;font-size:13px;color:#7A4708;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px}
+.card h3,.card h2{font-size:14.5px;margin:0 0 2px;font-weight:600}
+.card .sub{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:640px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.stack{grid-template-columns:1fr!important}}
+@media (min-width:820px){.two-col{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;align-items:start}.two-col>.card{margin-bottom:0}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.kpi .l{font-size:12px;color:var(--muted);font-weight:500}
+.kpi .v{font-size:26px;font-weight:700;letter-spacing:-.5px;margin-top:2px}
+.kpi .h{font-size:12px;color:var(--muted)}
+.kpi.main{background:var(--green);border-color:var(--green);color:#fff}.kpi.main .l,.kpi.main .h{color:#d7efe7}.kpi.main .v{font-size:38px;color:#fff}.kpi.main .prog{background:#ffffff33}.kpi.main .prog>span{background:#9FE1CB}
+.kpi.k-red{background:var(--red-soft);border-color:#F5CFCB}.kpi.k-amber{background:var(--amber-soft);border-color:#F3D3A1}.kpi.k-sand{background:var(--sand-soft);border-color:#EED9B5}
+.prog{height:6px;background:var(--grey-soft);border-radius:99px;overflow:hidden;margin-top:10px}
+.prog>span{display:block;height:100%;background:var(--green);border-radius:99px}
+.metric{background:var(--grey-soft);border-radius:10px;padding:10px 12px}
+.metric .l{font-size:12px;color:var(--muted)}
+.metric .v{font-size:22px;font-weight:700;letter-spacing:-.3px}
+.metric .h{font-size:12px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:6px;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.p-Healthy{background:var(--green-soft);color:var(--green)}
+.p-Stressed{background:var(--amber-soft);color:var(--amber)}
+.p-Dead{background:var(--red-soft);color:var(--red)}
+.p-Uncertain{background:var(--grey-soft);color:var(--grey)}
+.p-none{background:var(--blue-soft);color:var(--blue)}
+.p-High{background:var(--red-soft);color:var(--red)}
+.p-Medium{background:var(--amber-soft);color:var(--amber)}
+.p-Low{background:var(--green-soft);color:var(--green)}
+.row{display:flex;align-items:center;gap:12px;padding:11px 6px;border-top:1px solid var(--line2);cursor:pointer;border-radius:8px}
+.row:first-of-type{border-top:none}
+.row:hover{background:#FAF7F0}
+.row .name{flex:1;min-width:0}
+.row .name b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .name span{font-size:12.5px;color:var(--muted)}
+.rank{width:24px;font-size:12px;font-weight:600;color:var(--muted);text-align:center;flex:none}
+.riskcol{width:96px;flex:none;text-align:right}
+.riskcol .n{font-size:12px;color:var(--muted)}
+.riskbars{display:flex;height:5px;border-radius:4px;overflow:hidden;background:var(--grey-soft);margin-top:4px}
+.riskbars i{display:block;height:100%}
+.dmgflag{color:var(--red);font-weight:500}
+button,.btn{font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 13px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;text-decoration:none!important}
+button:hover,.btn:hover{background:#F8FAF9}
+button.primary,.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+button.primary:hover,.btn.primary:hover{background:var(--green-2)}
+button.seg{padding:7px 14px}
+button.seg.on{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+input,select,textarea{font:inherit;font-size:14.5px;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid #0F6E5633;border-color:var(--green)}
+label.f{display:block;font-size:12.5px;font-weight:500;color:var(--ink2);margin:10px 0 4px}
+.err{color:var(--red);font-size:13px;margin-top:6px}
+.muted{color:var(--muted)} .small{font-size:12.5px}
+nav#nav{position:fixed;bottom:0;left:0;right:0;z-index:1000;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav#nav a{flex:1;text-align:center;color:var(--muted);font-size:11px;font-weight:500;padding:3px 0;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav#nav a:hover{text-decoration:none}
+nav#nav a.on{color:var(--green)}
+nav#nav svg.ic{width:21px;height:21px}
+#map{height:340px;border-radius:10px;border:1px solid var(--line);background:#e9ece9}
+#map.tall{height:420px}
+.maptools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:9px;height:9px;border-radius:50%;display:inline-block}
+.mk{width:16px;height:16px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 1px 4px #0006}
+.mk.dmg{outline:3px solid #E24B4A;outline-offset:2px}
+.mk.focus{width:20px;height:20px;border-width:3px}
+.mk-l{position:absolute;left:50%;top:20px;transform:translateX(-50%);background:#16201Ccc;color:#fff;font:600 10.5px Inter,system-ui,sans-serif;padding:1px 5px;border-radius:4px;white-space:nowrap}
+.leaflet-popup-content{font-family:Inter,system-ui,sans-serif;font-size:13px}
+.chartbox{position:relative;height:220px}
+.qrgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.qrcard{border:1px solid var(--line);border-radius:10px;padding:14px 12px;text-align:center;background:#fff}
+.qrcard .q{display:flex;justify-content:center;margin:4px 0 8px}
+.qrcard b{display:block;font-size:14px}
+.qrcard .brandline{font-size:11px;color:var(--muted);margin-top:2px}
+.photo{max-width:100%;max-height:260px;border-radius:10px;margin-top:12px;display:none}
+.ai-result{font-size:16px;font-weight:600;margin-top:12px;display:flex;gap:8px;align-items:center}
+.probs{font-size:12px;color:var(--muted);margin-top:4px}
+.hist{font-size:13px;border-top:1px solid var(--line2);padding:9px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hist:first-of-type{border-top:none}
+.tag{font-size:11.5px;padding:2px 7px;border-radius:5px;background:var(--grey-soft);color:var(--grey);font-weight:500}
+.tag.dmg{background:var(--red-soft);color:var(--red)}
+.action{display:flex;gap:10px;align-items:center;background:var(--sand-soft);border:1px solid #EED9B5;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14px}
+.action .k{font-size:12px;color:var(--muted);font-weight:500}
+.ev{display:flex;align-items:flex-end;gap:14px;height:150px;padding:10px 0}
+.ev .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.ev .col .b{width:56%;border-radius:6px 6px 0 0}
+.ev .col .lbl{font-size:12px;color:var(--muted);margin-top:6px;text-align:center}
+.ev .col .num{font-weight:700;margin-bottom:4px}
+.finding{background:var(--green-soft);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--green-2);margin-top:6px}
+ul.clean{padding-left:18px;margin:6px 0} ul.clean li{margin:4px 0}
+@media (max-width:640px){
+  .row{flex-wrap:wrap;row-gap:4px}.row .name b{white-space:normal}
+  .riskcol{width:100%;padding-left:36px;text-align:left;display:flex;align-items:center;gap:10px}
+  .riskcol .riskbars{flex:1;margin-top:0;max-width:160px}#map.tall{height:340px}}
+@media print{header,nav,.noprint,.banner{display:none!important}main{padding:0}.qrcard{break-inside:avoid;border:1px dashed #999}}
+</style>
+
+</head>
+<body>
+
+<header>
+  <div class="hwrap">
+    <div class="logo" id="logoIc"></div>
+    <div class="brand"><h1>Samar Watch</h1><p>Al Dhafra sapling restoration</p></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="status"><span class="dot" id="liveDot"></span><span id="liveText">Loading</span></div>
+  </div>
+</header>
+
+<main id="app"><div class="card">Loading…</div></main>
+
+<nav id="nav"></nav>
+
+<script>
+/* =====================================================================
+   SETTINGS — fill these in, then upload this file to GitHub Pages.
+   Settings typed on the Settings page only apply to that one browser,
+   so phones that scan a QR code use the values written here.
+   ===================================================================== */
+const CONFIG = {
+  SCRIPT_URL: "",          // Google Apps Script web app URL (leave empty = demo data)
+  API_KEY: "",             // same secret word as in apps_script.gs and the ESP32 code
+  TM_MODEL_URL: "",        // Teachable Machine shareable link, e.g. https://teachablemachine.withgoogle.com/models/abc123/
+  AI_THRESHOLD: 0.70,      // below this confidence the AI says "Uncertain"
+  REFRESH_SECONDS: 60,     // how often the dashboard reloads data
+  SENSOR_OFFLINE_MIN: 30   // sensor counts as offline if no reading for this many minutes
+};
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+/* ---------------- settings (file values, optionally overridden in this browser) ---------------- */
+function store(key, val){
+  try{ if(val===undefined) return localStorage.getItem(key); if(val===null) localStorage.removeItem(key); else localStorage.setItem(key,val);}catch(e){ return null; }
+}
+const S = Object.assign({}, CONFIG);
+try{ const o = JSON.parse(store("samarwatch.settings")||"{}"); Object.keys(o).forEach(k=>{ if(o[k]!=="" && o[k]!=null) S[k]=o[k]; }); }catch(e){}
+S.AI_THRESHOLD = Number(S.AI_THRESHOLD)||0.7;
+const DEMO = !(S.SCRIPT_URL && S.API_KEY);
+
+/* ---------------- risk index (same as the report) ---------------- */
+const W = {dry:0.5, heat:0.3, stress:0.2};
+const M_WET=60, M_DRY=10, T_COOL=25, T_HOT=45;
+const STRESS = {Healthy:0, Uncertain:0.5, Stressed:0.7, Dead:1};
+const STATUS_COLOR = {Healthy:"#1D9E75", Stressed:"#EF9F27", Dead:"#E24B4A", Uncertain:"#888780", "No check yet":"#378ADD"};
+const clip = v => Math.min(1, Math.max(0, v));
+function riskParts(m, t, s){
+  return {
+    dry:   m==null||isNaN(m) ? 0.5 : clip((M_WET-m)/(M_WET-M_DRY)),
+    heat:  t==null||isNaN(t) ? 0.5 : clip((t-T_COOL)/(T_HOT-T_COOL)),
+    stress: STRESS[s] ?? 0.5
+  };
+}
+function riskScore(p){ return Math.round((W.dry*p.dry + W.heat*p.heat + W.stress*p.stress)*100)/100; }
+const riskLevel = r => r>=0.6 ? "High" : r>=0.35 ? "Medium" : "Low";
+const GREEN_DROP = 10;   // Green Score fall (points) between photos that flags a declining sapling
+
+/* ---------------- Green Score: leaf greenness from a phone photo ----------------
+   Uses the Excess Green index (ExG = 2g - r - b on normalised colours), a standard
+   vegetation index for ordinary RGB photos. Score = % of the centre of the photo
+   covered by healthy green leaves. Compare scores over time from the same spot. */
+function greenScore(img){
+  const maxW = 320, scale = Math.min(1, maxW / img.naturalWidth);
+  const w = Math.max(1, Math.round(img.naturalWidth*scale)), h = Math.max(1, Math.round(img.naturalHeight*scale));
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  const cx = cv.getContext("2d"); cx.drawImage(img, 0, 0, w, h);
+  const data = cx.getImageData(0, 0, w, h); const px = data.data;
+  const x0 = Math.round(w*.15), x1 = Math.round(w*.85), y0 = Math.round(h*.1), y1 = Math.round(h*.9);
+  let total = 0, green = 0, yellow = 0;
+  for(let y=0; y<h; y++) for(let x=0; x<w; x++){
+    const k = (y*w+x)*4, r = px[k], g = px[k+1], b = px[k+2], sum = r+g+b;
+    const inside = x>=x0 && x<x1 && y>=y0 && y<y1;
+    let isGreen = false, isYellow = false;
+    if(sum > 60){
+      const exg = (2*g - r - b)/sum;
+      isGreen = exg > 0.10 && g > 50 && g > r*1.05 && g > b;
+      isYellow = !isGreen && r > 120 && g > 100 && b < g*0.6 && (r-b) > 70 && Math.abs(r-g) < 60;
+    }
+    if(inside){ total++; if(isGreen) green++; else if(isYellow) yellow++; }
+    if(isGreen){ px[k]=40; px[k+1]=220; px[k+2]=110; }
+    else { const gr = (r+g+b)/3*0.45; px[k]=gr; px[k+1]=gr; px[k+2]=gr; }
+    if(inside && (x===x0||x===x1-1||y===y0||y===y1-1)){ px[k]=255; px[k+1]=255; px[k+2]=255; }
+  }
+  cx.putImageData(data, 0, 0);
+  return {score: Math.round(green/total*100), yellow: Math.round(yellow/total*100), mask: cv.toDataURL("image/jpeg", .8)};
+}
+
+/* ---------------- icons (line icons, no emoji) ---------------- */
+const ICONS = {
+  home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  leaf:'<path d="M5 21c0-9 5-15 15-16-1 10-7 15-15 16z"/><path d="M5 21 13 13"/>',
+  chart:'<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/>',
+  qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h1M20 14h1"/>',
+  settings:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  pin:'<path d="M12 22s7-6.4 7-12a7 7 0 1 0-14 0c0 5.6 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
+  alert:'<path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18h.01"/>',
+  download:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
+  printer:'<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2"/><path d="M6 14h12v7H6z"/>',
+  external:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
+  route:'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
+  back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>',
+  drop:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
+  car:'<path d="M5 16V11l2-5h10l2 5v5M3 16h18v3H3zM7 19v2M17 19v2"/>'
+};
+const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||""}</svg>`;
+const NAV = [["home","#/","Overview","home"],["saplings","#/saplings","Saplings","leaf"],["evidence","#/evidence","Evidence","chart"],["qr","#/qr","QR codes","qr"],["settings","#/settings","Settings","settings"]];
+document.getElementById("logoIc").innerHTML = ic("leaf");
+document.getElementById("nav").innerHTML = NAV.map(n=>`<a href="${n[1]}" data-r="${n[0]}">${ic(n[3])}${n[2]}</a>`).join("");
+document.getElementById("tabs").innerHTML = NAV.map(n=>`<a href="${n[1]}" data-r="${n[0]}">${ic(n[3])}${n[2]}</a>`).join("");
+const gmaps = (lat,lon) => `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+const gdir = (lat,lon) => `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`;
+
+/* ---------------- helpers ---------------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = v => { const n = parseFloat(v); return isNaN(n) ? null : n; };
+const yes = v => ["yes","true","1"].includes(String(v).trim().toLowerCase());
+const fmt1 = v => v==null ? "—" : (Math.round(v*10)/10).toString();
+function when(d){
+  if(!d) return "—";
+  const min = Math.round((Date.now()-d.getTime())/60000);
+  if(min < 1) return "just now";
+  if(min < 60) return min+" min ago";
+  if(min < 60*24) return Math.round(min/60)+" h ago";
+  return d.toLocaleDateString(undefined,{day:"numeric",month:"short"})+", "+d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"});
+}
+const short = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"})+" "+d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"});
+function baseUrl(){ return location.href.split("#")[0].split("?")[0]; }
+function treeUrl(id){ return baseUrl()+"?tree="+encodeURIComponent(id); }
+
+/* ---------------- data ---------------- */
+let DB = {saplings:[], readings:[], checks:[]};
+let lastLoad = null, loadError = null;
+
+function clean(raw){
+  const sap = (raw.saplings||[]).filter(r=>String(r.tree_id||"").trim()).map(r=>({
+    tree_id:String(r.tree_id).trim(), name:String(r.name||r.tree_id), species:String(r.species||""),
+    lat:num(r.lat), lon:num(r.lon), guard:yes(r.guard), olla:yes(r.olla), planted:String(r.planted||"").slice(0,10), notes:String(r.notes||"")
+  }));
+  const rd = (raw.readings||[]).map(r=>({ts:new Date(r.timestamp), tree_id:String(r.tree_id||"").trim(), m:num(r.moisture_pct), t:num(r.soil_temp_c)}))
+    .filter(r=>!isNaN(r.ts)).sort((a,b)=>a.ts-b.ts);
+  const ck = (raw.checks||[]).map(r=>({ts:new Date(r.timestamp), tree_id:String(r.tree_id||"").trim(), status:String(r.status||"Uncertain").trim(),
+    conf:num(r.confidence), damage:yes(r.damage), source:String(r.source||""), notes:String(r.notes||""), green:num(r.green_score)}))
+    .filter(r=>!isNaN(r.ts)).sort((a,b)=>a.ts-b.ts);
+  return {saplings:sap, readings:rd, checks:ck};
+}
+
+function demoData(){
+  const now = Date.now(), H = 3600e3;
+  const sap = [
+    ["SW-01","Ghaf 1","Ghaf",23.1205,53.7740,"yes","yes","Full setup: guard + olla"],
+    ["SW-02","Ghaf 2","Ghaf",23.1209,53.7748,"no","no","Comparison plant: no guard"],
+    ["SW-03","Samar 1","Samar",23.1215,53.7734,"yes","no",""],
+    ["SW-04","Samar 2","Samar",23.1198,53.7752,"yes","yes",""],
+    ["SW-05","Ghaf 3","Ghaf",23.1192,53.7737,"no","no","Next to a vehicle track"],
+    ["SW-06","Ghaf 4","Ghaf",23.1220,53.7744,"no","no","Planted in an open area"]
+  ].map(a=>({tree_id:a[0],name:a[1],species:a[2],lat:a[3],lon:a[4],guard:a[5],olla:a[6],planted:"2026-12-06",notes:a[7]}));
+  const prof = {"SW-01":[55,.10,27],"SW-02":[50,.36,33],"SW-03":[50,.22,29],"SW-04":[52,.12,28],"SW-05":[40,.42,35]};
+  const rd = [];
+  let seed = 7; const rnd = () => (seed = (seed*16807)%2147483647)/2147483647 - .5;
+  Object.entries(prof).forEach(([id,[m0,dry,t0]])=>{
+    for(let h=0; h<=72; h+=1){
+      const ts = new Date(now-(72-h)*H);
+      const daily = 6*Math.sin(((ts.getHours()-9)/24)*2*Math.PI);
+      rd.push({timestamp:ts.toISOString(), tree_id:id, moisture_pct:Math.max(5, m0-dry*h+rnd()*1.6).toFixed(1), soil_temp_c:(t0+daily+rnd()).toFixed(1)});
+    }
+  });
+  const ck = [
+    [70,"SW-01","Healthy",.91,"no","AI","",61],[30,"SW-01","Healthy",.93,"no","AI","",64],
+    [70,"SW-02","Healthy",.84,"no","AI","",58],[48,"SW-02","Healthy",.72,"no","AI","",52],[26,"SW-02","Stressed",.81,"no","AI","Leaves curling",41],
+    [60,"SW-03","Healthy",.86,"no","AI","",54],[20,"SW-03","Healthy",.88,"no","AI","",56],
+    [60,"SW-04","Healthy",.80,"no","AI","",60],[12,"SW-04","Uncertain",.55,"no","AI","Low confidence",57],
+    [62,"SW-05","Healthy",.89,"no","AI","",51],[40,"SW-05","Healthy",.90,"no","AI","",47],[5,"SW-05","Stressed",1,"yes","Human","Tyre tracks, guard crushed",33],
+    [66,"SW-06","Healthy",.87,"no","AI","",49],[50,"SW-06","Healthy",.86,"no","AI","",46],[8,"SW-06","Dead",1,"yes","Human","Crushed by a vehicle",6]
+  ].map(a=>({timestamp:new Date(now-a[0]*H).toISOString(),tree_id:a[1],status:a[2],confidence:a[3],damage:a[4],source:a[5],notes:a[6],green_score:a[7]}));
+  return {saplings:sap, readings:rd, checks:ck};
+}
+
+async function loadData(){
+  if(DEMO){
+    if(!window._demo) window._demo = demoData();
+    DB = clean(window._demo); lastLoad = new Date(); loadError = null; return;
+  }
+  try{
+    const res = await fetch(S.SCRIPT_URL + (S.SCRIPT_URL.includes("?")?"&":"?") + "key=" + encodeURIComponent(S.API_KEY), {cache:"no-store"});
+    const js = await res.json();
+    if(js.error) throw new Error(js.error);
+    DB = clean(js); lastLoad = new Date(); loadError = null;
+  }catch(e){ loadError = e.message || String(e); }
+}
+
+async function saveRow(type, row){
+  const body = Object.assign({key:S.API_KEY, type}, row);
+  if(type!=="sapling" && !body.timestamp) body.timestamp = new Date().toISOString();
+  if(DEMO){
+    const tab = {sapling:"saplings", reading:"readings", check:"checks"}[type];
+    window._demo[tab].push(body); await loadData(); return true;
+  }
+  try{
+    await fetch(S.SCRIPT_URL, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"}, body:JSON.stringify(body)});
+    await new Promise(r=>setTimeout(r,1200));
+    await loadData();
+    return true;
+  }catch(e){ alert("Could not save: "+e.message); return false; }
+}
+
+/* ---------------- summary per sapling ---------------- */
+function summary(){
+  const lastR = {}, lastC = {}, dmg = {}, firstC = {};
+  DB.readings.forEach(r=>{ lastR[r.tree_id]=r; });
+  const greens = {};
+  DB.checks.forEach(c=>{ lastC[c.tree_id]=c; if(c.damage) dmg[c.tree_id]=(dmg[c.tree_id]||0)+1; if(c.green!=null) (greens[c.tree_id]=greens[c.tree_id]||[]).push(c.green); });
+  const out = DB.saplings.map(s=>{
+    const r = lastR[s.tree_id], c = lastC[s.tree_id];
+    const status = c ? c.status : "No check yet";
+    const parts = riskParts(r?r.m:null, r?r.t:null, c?c.status:"Uncertain");
+    const risk = riskScore(parts), level = riskLevel(risk);
+    let action;
+    if(status==="Dead") action = "Replace sapling";
+    else if(status==="Uncertain") action = "Human check needed";
+    else if(level==="High") action = "Water and inspect today";
+    else if(level==="Medium") action = "Check within 2 days";
+    else action = "No action needed";
+    const gl = greens[s.tree_id]||[];
+    const green = gl.length ? gl[gl.length-1] : null;
+    const greenChange = gl.length>1 ? Math.round(gl[gl.length-1]-gl[gl.length-2]) : null;
+    const declining = greenChange!=null && greenChange <= -GREEN_DROP;
+    if(declining && status!=="Dead" && (level==="Low" || status==="Healthy")) action = "Green Score falling: inspect soon";
+    return Object.assign({}, s, {m:r?r.m:null, t:r?r.t:null, lastReading:r?r.ts:null, status, lastCheck:c?c.ts:null,
+      damage:dmg[s.tree_id]||0, parts, risk, level, action, hasSensor:!!r, green, greenChange, declining});
+  });
+  out.sort((a,b)=> (a.status==="Dead")-(b.status==="Dead") || b.risk-a.risk);
+  return out;
+}
+
+/* ---------------- charts ---------------- */
+let charts = [];
+function killCharts(){ charts.forEach(c=>{ try{c.destroy();}catch(e){} }); charts = []; }
+function lineChart(canvas, labels, sets, yLabel){
+  if(typeof Chart === "undefined"){ canvas.parentElement.innerHTML = '<p class="muted small">Chart library could not load (check internet).</p>'; return; }
+  charts.push(new Chart(canvas, {type:"line", data:{labels, datasets:sets.map(s=>Object.assign({tension:.3, pointRadius:0, borderWidth:2, spanGaps:true}, s))},
+    options:{responsive:true, maintainAspectRatio:false, interaction:{mode:"index",intersect:false},
+      plugins:{legend:{display:sets.length>1, labels:{boxWidth:10}}},
+      scales:{x:{ticks:{maxTicksLimit:6, autoSkip:true}, grid:{display:false}}, y:{title:{display:!!yLabel, text:yLabel}}}}}));
+}
+
+/* ---------------- map ---------------- */
+let map = null;
+function drawMap(el, list, focusId){
+  if(typeof L === "undefined"){ drawSitePlan(el, list, focusId); return; }
+  if(map){ try{ map.remove(); }catch(e){} map = null; }
+  const pts = list.filter(s=>s.lat!=null && s.lon!=null);
+  map = L.map(el, {zoomControl:true, attributionControl:true, scrollWheelZoom:false});
+  const imagery = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {maxZoom:19, attribution:"Imagery © Esri, Maxar, Earthstar Geographics"});
+  const labels = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {maxZoom:19});
+  const roads = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}", {maxZoom:19});
+  const streets = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"© OpenStreetMap contributors"});
+  const satellite = L.layerGroup([imagery, roads, labels]).addTo(map);
+  let tilesOk = false;
+  imagery.on("tileload", ()=>{ tilesOk = true; });
+  streets.on("tileload", ()=>{ tilesOk = true; });
+  const thisMap = map;
+  setTimeout(()=>{ if(!tilesOk && map===thisMap){ try{ map.remove(); }catch(e){} map = null; drawSitePlan(el, list, focusId); } }, 5000);
+  L.control.layers({"Satellite":satellite, "Streets":streets}, null, {position:"topright"}).addTo(map);
+  L.control.scale({imperial:false}).addTo(map);
+  if(!pts.length){ map.setView([23.12,53.77], 11); return; }
+  const bounds = [];
+  pts.forEach(s=>{
+    const color = STATUS_COLOR[s.status]||"#888";
+    const cls = "mk" + (s.damage?" dmg":"") + (s.tree_id===focusId?" focus":"");
+    const icon = L.divIcon({className:"", iconSize:[20,20], iconAnchor:[10,10],
+      html:`<div style="position:relative"><div class="${cls}" style="background:${color}"></div><span class="mk-l">${esc(s.tree_id)}</span></div>`});
+    L.marker([s.lat, s.lon], {icon}).addTo(map).bindPopup(
+      `<b>${esc(s.name)}</b> · ${esc(s.tree_id)}<br>${esc(s.status)} · ${esc(s.level)} risk` +
+      (s.damage?`<br><span style="color:#B3261E">${s.damage} vehicle damage report${s.damage>1?"s":""}</span>`:"") +
+      `<br><a href="#/tree/${encodeURIComponent(s.tree_id)}">Open sapling</a> · <a href="${gdir(s.lat,s.lon)}" target="_blank" rel="noopener">Directions</a>`);
+    bounds.push([s.lat,s.lon]);
+  });
+  const f = pts.find(s=>s.tree_id===focusId);
+  if(f) map.setView([f.lat,f.lon], 18); else map.fitBounds(bounds, {padding:[40,40], maxZoom:18});
+  setTimeout(()=>map && map.invalidateSize(), 150);
+}
+/* Built-in site plan: used when map imagery can't load (no internet or a blocked preview) */
+function drawSitePlan(el, list, focusId){
+  el.className = el.className.split(" ").filter(c=>!c.startsWith("leaflet")).join(" ");
+  el.removeAttribute("tabindex");
+  const pts = list.filter(s=>s.lat!=null && s.lon!=null);
+  const Wd = Math.max(300, el.clientWidth||600), Ht = Math.max(240, el.clientHeight||400), pad = 50;
+  let minLa=Infinity,maxLa=-Infinity,minLo=Infinity,maxLo=-Infinity;
+  pts.forEach(s=>{minLa=Math.min(minLa,s.lat);maxLa=Math.max(maxLa,s.lat);minLo=Math.min(minLo,s.lon);maxLo=Math.max(maxLo,s.lon);});
+  const spanLa = Math.max(maxLa-minLa, 0.0005), spanLo = Math.max(maxLo-minLo, 0.0005);
+  const X = lo => pad + (lo-minLo)/spanLo*(Wd-2*pad);
+  const padTop = 40, padBot = 82;
+  const Y = la => Ht - padBot - (la-minLa)/spanLa*(Ht-padTop-padBot);
+  const metresAcross = Math.round(spanLo*111320*Math.cos((minLa||23)*Math.PI/180));
+  const dunes = [0.18,0.37,0.56,0.75,0.92].map(f=>f*Ht).map((y,i)=>`<path d="M-20 ${y} C ${Wd*.2} ${y-30-i*4}, ${Wd*.43} ${y+26}, ${Wd*.66} ${y-8} S ${Wd*.93} ${y-34}, ${Wd+40} ${y+6}" fill="none" stroke="#E4C894" stroke-width="${10-i}" stroke-linecap="round" opacity=".55"/>`).join("");
+  const dots = pts.map(s=>{
+    const x = X(s.lon), y = Y(s.lat), c = STATUS_COLOR[s.status]||"#888", f = s.tree_id===focusId;
+    return `<g style="cursor:pointer" onclick="location.hash='#/tree/${encodeURIComponent(s.tree_id)}'">
+      ${s.damage?`<circle cx="${x}" cy="${y}" r="${f?22:19}" fill="#E24B4A" fill-opacity=".18" stroke="#E24B4A" stroke-width="2"/>`:""}
+      <circle cx="${x}" cy="${y}" r="${f?13:10}" fill="${c}" stroke="#fff" stroke-width="3"/>
+      <rect x="${x-26}" y="${y+16}" width="52" height="18" rx="4" fill="#22201B" fill-opacity=".78"/>
+      <text x="${x}" y="${y+29}" text-anchor="middle" font-size="11" font-weight="600" fill="#fff" font-family="Inter,system-ui,sans-serif">${esc(s.tree_id)}</text>
+      <title>${esc(s.name)}: ${esc(s.status)}</title></g>`;
+  }).join("");
+  el.innerHTML = `<svg viewBox="0 0 ${Wd} ${Ht}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Site plan with sapling positions" style="display:block;border-radius:10px">
+    <rect width="${Wd}" height="${Ht}" fill="#F1DDB5"/>${dunes}
+    <path d="M-10 ${Ht-44} C ${Wd*.25} ${Ht-74}, ${Wd*.55} ${Ht-24}, ${Wd+10} ${Ht-64}" fill="none" stroke="#B9935A" stroke-width="2" stroke-dasharray="7 6"/>
+    
+    <g transform="translate(${Wd-34},34)"><circle r="16" fill="#fff" fill-opacity=".8"/><path d="M0 -11 L5 4 L0 1 L-5 4 Z" fill="#22201B"/><text y="13" text-anchor="middle" font-size="9" font-weight="700" fill="#22201B" font-family="Inter,system-ui,sans-serif">N</text></g>
+    ${dots}
+    <rect x="12" y="${Ht-30}" width="170" height="20" rx="5" fill="#fff" fill-opacity=".85"/>
+    <text x="20" y="${Ht-16}" font-size="11" fill="#4A463E" font-family="Inter,system-ui,sans-serif">Site plan · about ${metresAcross} m across</text>
+  </svg>`;
+}
+function siteCentre(list){
+  const p = list.filter(s=>s.lat!=null&&s.lon!=null); if(!p.length) return null;
+  return [p.reduce((a,s)=>a+s.lat,0)/p.length, p.reduce((a,s)=>a+s.lon,0)/p.length].map(v=>v.toFixed(5));
+}
+
+/* ---------------- shared bits ---------------- */
+const pill = (s) => `<span class="pill p-${s==="No check yet"?"none":esc(s)}">${esc(s)}</span>`;
+function riskBars(p){
+  return `<div class="riskbars" title="dry soil ${Math.round(p.dry*100)}% · heat ${Math.round(p.heat*100)}% · plant stress ${Math.round(p.stress*100)}%">
+    <i style="width:${W.dry*p.dry*100}%;background:#3A7BC8"></i><i style="width:${W.heat*p.heat*100}%;background:#E0952B"></i><i style="width:${W.stress*p.stress*100}%;background:#D64541"></i></div>`;
+}
+function rowHtml(s, i){
+  return `<div class="row" onclick="location.hash='#/tree/${encodeURIComponent(s.tree_id)}'">
+    <div class="rank">${i+1}</div>
+    <div class="name"><b>${esc(s.name)} <span class="muted" style="font-weight:400">${esc(s.tree_id)}</span></b>
+      <span>${esc(s.action)}${s.damage?` · <span class="dmgflag">${s.damage} vehicle damage</span>`:""}${s.green!=null?` · Green ${Math.round(s.green)}${s.declining?` <span class="dmgflag">(${s.greenChange})</span>`:""}`:""}</span></div>
+    ${pill(s.status)}
+    <div class="riskcol">${s.status==="Dead"?'<span class="n">—</span>':`<span class="n">${s.level} · ${s.risk.toFixed(2)}</span>${riskBars(s.parts)}`}</div>
+  </div>`;
+}
+function sensorState(){
+  const last = DB.readings.length ? DB.readings[DB.readings.length-1].ts : null;
+  const online = last && (Date.now()-last.getTime()) < S.SENSOR_OFFLINE_MIN*60000;
+  return {last, online};
+}
+function updateHeader(){
+  const st = sensorState();
+  $("#liveDot").className = "dot" + (DEMO ? " demo" : (st.online ? "" : " off"));
+  $("#liveText").textContent = DEMO ? "Demo data" : loadError ? "Offline" : st.online ? "Sensor live" : "Sensor offline";
+}
+
+/* ---------------- pages ---------------- */
+function pageHome(){
+  const sm = summary();
+  const n = sm.length, dead = sm.filter(s=>s.status==="Dead").length, alive = n-dead;
+  const cnt = st => sm.filter(s=>s.status===st).length;
+  const dmg = sm.reduce((a,s)=>a+s.damage,0);
+  const st = sensorState();
+  const urgent = sm.filter(s=>s.status!=="Dead" && (s.level==="High" || s.status==="Uncertain")).length;
+  const c = siteCentre(sm);
+  return `
+  <div class="pagehead"><div><h2>Site overview</h2><p>Updated ${when(lastLoad)}${DEMO?"":` · sensor ${st.last?when(st.last):"no readings yet"}`}</p></div></div>
+  <div class="grid g4" style="margin-bottom:14px">
+    <div class="kpi main"><div class="l">Survival rate</div><div class="v">${n?Math.round(alive/n*100):0}%</div><div class="h">${alive} of ${n} saplings alive</div><div class="prog"><span style="width:${n?alive/n*100:0}%"></span></div></div>
+    <div class="kpi k-red"><div class="l">Need attention</div><div class="v" style="color:var(--red)">${urgent}</div><div class="h">high risk or uncertain</div></div>
+    <div class="kpi k-amber"><div class="l">Stressed</div><div class="v" style="color:var(--amber)">${cnt("Stressed")}</div><div class="h">${cnt("Healthy")} healthy</div></div>
+    <div class="kpi k-sand"><div class="l">Vehicle damage</div><div class="v">${dmg}</div><div class="h">reports at this site</div></div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <h3>Save first</h3>
+      <p class="sub">Saplings ranked by the Samar Risk Index. Bar shows the cause: <span style="color:#3A7BC8">dry soil</span>, <span style="color:#E0952B">heat</span>, <span style="color:#D64541">plant stress</span>.</p>
+      ${sm.length ? sm.map(rowHtml).join("") : `<p class="muted">No saplings registered yet. <a href="#/saplings">Register the first one</a>.</p>`}
+    </div>
+    <div class="card">
+      <h3>Restoration site</h3>
+      <p class="sub">Every sapling on the site. Tap a dot to open it. Red outline marks vehicle damage.</p>
+      <div id="map" class="tall"></div>
+      <div class="legend"><span><i class="sw" style="background:#1D9E75"></i>Healthy</span><span><i class="sw" style="background:#EF9F27"></i>Stressed</span><span><i class="sw" style="background:#888780"></i>Uncertain</span><span><i class="sw" style="background:#E24B4A"></i>Dead</span><span><i class="sw" style="background:#378ADD"></i>Not checked</span></div>
+      ${c?`<div class="maptools"><a class="btn" href="${gmaps(c[0],c[1])}" target="_blank" rel="noopener">${ic("external")}Open in Google Maps</a><a class="btn" href="${gdir(c[0],c[1])}" target="_blank" rel="noopener">${ic("route")}Directions to site</a></div>`:""}
+    </div>
+  </div>`;
+}
+function afterHome(){ drawMap($("#map"), summary()); }
+
+function pageSaplings(){
+  const sm = summary();
+  return `
+  <div class="pagehead"><div><h2>Saplings</h2><p>${sm.length} registered at this site</p></div></div>
+  <div class="card">
+    <h3>All saplings</h3>
+    <p class="sub">Tap a sapling to see its sensor data, run an AI photo check or report damage.</p>
+    ${sm.length ? sm.map(rowHtml).join("") : `<p class="muted">No saplings yet.</p>`}
+  </div>
+  <div class="card">
+    <h2>Register a sapling</h2>
+    <p class="sub">Do this at planting time, then print its QR code.</p>
+    <div class="grid g2">
+      <div><label class="f">ID</label><input id="nId" placeholder="SW-07"></div>
+      <div><label class="f">Name</label><input id="nName" placeholder="Ghaf 5"></div>
+      <div><label class="f">Species</label><select id="nSp"><option>Ghaf</option><option>Samar</option><option>Sidr</option><option>Other</option></select></div>
+      <div><label class="f">Planted on</label><input id="nDate" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+      <div><label class="f">Latitude</label><input id="nLat" inputmode="decimal" placeholder="23.12050"></div>
+      <div><label class="f">Longitude</label><input id="nLon" inputmode="decimal" placeholder="53.77400"></div>
+    </div>
+    <button style="margin-top:10px" onclick="useLocation()">${ic("pin")}Use my location</button>
+    <div class="grid g2" style="margin-top:6px">
+      <div><label class="f">Palm-frond guard</label><select id="nGuard"><option value="yes">Yes</option><option value="no">No</option></select></div>
+      <div><label class="f">Olla (clay pot)</label><select id="nOlla"><option value="no">No</option><option value="yes">Yes</option></select></div>
+    </div>
+    <label class="f">Notes</label><input id="nNotes" placeholder="Near the main track">
+    <div style="margin-top:12px"><button class="primary" onclick="registerSapling()">Register sapling</button></div>
+    <div id="nMsg"></div>
+  </div>`;
+}
+function useLocation(){
+  if(!navigator.geolocation){ $("#nMsg").innerHTML = '<p class="err">Location isn\'t available on this device.</p>'; return; }
+  $("#nMsg").innerHTML = '<p class="muted small">Getting location…</p>';
+  navigator.geolocation.getCurrentPosition(p=>{
+    $("#nLat").value = p.coords.latitude.toFixed(5); $("#nLon").value = p.coords.longitude.toFixed(5); $("#nMsg").innerHTML = "";
+  }, e=>{ $("#nMsg").innerHTML = `<p class="err">Couldn't get location: ${esc(e.message)}</p>`; }, {enableHighAccuracy:true, timeout:15000});
+}
+async function registerSapling(){
+  const id = $("#nId").value.trim(), name = $("#nName").value.trim();
+  const lat = num($("#nLat").value), lon = num($("#nLon").value);
+  const msg = $("#nMsg");
+  if(!id || !name){ msg.innerHTML = '<p class="err">Enter an ID and a name.</p>'; return; }
+  if(DB.saplings.some(s=>s.tree_id===id)){ msg.innerHTML = '<p class="err">That ID already exists.</p>'; return; }
+  if(lat==null || lon==null){ msg.innerHTML = '<p class="err">Enter a location or tap "Use my location".</p>'; return; }
+  msg.innerHTML = '<p class="muted small">Saving…</p>';
+  const ok = await saveRow("sapling", {tree_id:id, name, species:$("#nSp").value, lat, lon, guard:$("#nGuard").value, olla:$("#nOlla").value, planted:$("#nDate").value, notes:$("#nNotes").value});
+  if(ok){ location.hash = "#/tree/"+encodeURIComponent(id); }
+}
+
+let tmModel = null, tmLoading = null, pickedStatus = null, pendingGreen = null;
+function pageTree(id){
+  const sm = summary();
+  const s = sm.find(x=>x.tree_id===id);
+  if(!s) return `<div class="card"><h2>Sapling not found</h2><p class="muted">No sapling with ID “${esc(id)}”. <a href="#/saplings">See all saplings</a></p></div>`;
+  const rd = DB.readings.filter(r=>r.tree_id===id);
+  const hist = DB.checks.filter(c=>c.tree_id===id).slice().reverse();
+  pickedStatus = null; pendingGreen = null;
+  return `
+  <p class="small" style="margin:0 0 10px"><a href="#/saplings">${ic("back")} All saplings</a></p>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+      <div><h2 style="font-size:20px">${esc(s.name)}</h2>
+        <p class="sub" style="margin:0">${esc(s.tree_id)} · ${esc(s.species)} · planted ${esc(s.planted||"—")}<br>
+        ${s.guard?"Palm-frond guard":"No guard"} · ${s.olla?"Olla watering":"No olla"}${s.notes?` · ${esc(s.notes)}`:""}</p></div>
+      ${pill(s.status)}
+    </div>
+    <div class="grid g4" style="margin-top:12px">
+      <div class="metric"><div class="l">Green Score</div><div class="v" style="color:var(--green)">${s.green==null?"—":s.green}</div><div class="h">${s.greenChange==null?"leaf greenness":`<span style="color:${s.greenChange<0?"var(--red)":"var(--green)"}">${s.greenChange>0?"+":""}${s.greenChange}</span> since last photo`}</div></div>
+      <div class="metric"><div class="l">Soil moisture</div><div class="v">${s.m==null?"—":fmt1(s.m)+"%"}</div><div class="h">${s.lastReading?when(s.lastReading):"no sensor"}</div></div>
+      <div class="metric"><div class="l">Soil temp</div><div class="v">${s.t==null?"—":fmt1(s.t)+"°"}</div><div class="h">°C</div></div>
+      <div class="metric"><div class="l">Risk</div><div class="v"><span class="pill p-${s.level}" style="font-size:14px">${s.level}</span></div><div class="h">score ${s.risk.toFixed(2)}</div></div>
+    </div>
+    <div class="action">${ic(s.status==="Dead"?"alert":s.level==="High"?"drop":"shield")}<div><div class="k">Recommended action</div><b>${esc(s.action)}</b></div></div>
+  </div>
+
+  ${s.lat!=null ? `<div class="card"><h3>Location</h3><p class="sub">${s.lat.toFixed(5)}, ${s.lon.toFixed(5)}</p><div id="map"></div>
+    <div class="maptools"><a class="btn" href="${gmaps(s.lat,s.lon)}" target="_blank" rel="noopener">${ic("external")}Open in Google Maps</a><a class="btn primary" href="${gdir(s.lat,s.lon)}" target="_blank" rel="noopener">${ic("route")}Directions</a></div></div>` : ""}
+
+  ${hist.some(c=>c.green!=null) ? `<div class="card"><h2>Green Score over time</h2><p class="sub">A fall of ${GREEN_DROP}+ points between photos flags a declining sapling, often before it looks clearly sick.</p>
+    <div class="chartbox" style="height:200px"><canvas id="cG"></canvas></div></div>` : ""}
+
+  ${rd.length ? `<div class="card"><h2>Soil readings</h2><p class="sub">From the ESP32 sensor in this sapling's soil.</p>
+    <div class="chartbox"><canvas id="cM"></canvas></div><div class="chartbox" style="margin-top:12px"><canvas id="cT"></canvas></div></div>` : ""}
+
+  <div class="card">
+    <h2>Photo check: Green Score${S.TM_MODEL_URL?" + AI":""}</h2>
+    <p class="sub">Take the photo from the same spot each visit, with the sapling in the middle. The app measures how much of the frame is healthy green leaf (Green Score)${S.TM_MODEL_URL?` and the AI rates it Healthy, Stressed or Dead (below ${Math.round(S.AI_THRESHOLD*100)}% confidence it asks for a human check)`:""}.</p>
+    <label class="btn primary">${ic("camera")}Take or upload photo<input id="photoIn" type="file" accept="image/*" capture="environment" style="display:none" onchange="runPhoto(event,'${esc(id)}')"></label>
+    <div class="grid g2" style="margin-top:4px"><img id="photo" class="photo" alt="Sapling photo"><img id="mask" class="photo" alt="Green leaf areas detected"></div>
+    <div id="aiOut"></div>
+  </div>
+
+  <div class="card">
+    <h2>Human check</h2>
+    <p class="sub">Confirm the condition and report vehicle damage.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      ${["Healthy","Stressed","Dead"].map(x=>`<button class="seg" data-s="${x}" onclick="pickStatus(this)">${x}</button>`).join("")}
+    </div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px"><input type="checkbox" id="dmg" style="width:auto"> Vehicle damage (crushed guard or sapling, tyre tracks)</label>
+    <label class="f">Notes</label><input id="hNotes" placeholder="Leaves curling on the west side">
+    <div style="margin-top:12px"><button class="primary" onclick="saveHuman('${esc(id)}')">Save check</button></div>
+    <div id="hMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>History</h2>
+    ${hist.length ? hist.map(c=>`<div class="hist">${pill(c.status)}<span class="muted">${short(c.ts)}</span><span class="tag">${esc(c.source||"—")}${c.conf!=null&&c.source==="AI"?` ${Math.round(c.conf*100)}%`:""}</span>${c.green!=null?`<span class="tag" style="background:var(--green-soft);color:var(--green)">Green ${Math.round(c.green)}</span>`:""}${c.damage?'<span class="tag dmg">vehicle damage</span>':""}${c.notes?`<span>${esc(c.notes)}</span>`:""}</div>`).join("") : `<p class="muted">No checks yet.</p>`}
+  </div>
+
+  <div class="card noprint">
+    <h2>This sapling's QR code</h2>
+    <div class="qrcard" style="max-width:220px"><div class="q" id="qrOne"></div><b>${esc(s.tree_id)}</b><span class="small muted">${esc(s.name)}</span></div>
+  </div>`;
+}
+function afterTree(id){
+  const rd = DB.readings.filter(r=>r.tree_id===id);
+  if(rd.length && $("#cM")){
+    const labels = rd.map(r=>short(r.ts));
+    lineChart($("#cM"), labels, [{label:"Moisture %", data:rd.map(r=>r.m), borderColor:"#378ADD", backgroundColor:"#378ADD"}], "Moisture %");
+    lineChart($("#cT"), labels, [{label:"Soil °C", data:rd.map(r=>r.t), borderColor:"#EF9F27", backgroundColor:"#EF9F27"}], "Soil °C");
+  }
+  const gc = DB.checks.filter(c=>c.tree_id===id && c.green!=null);
+  if(gc.length && $("#cG")) lineChart($("#cG"), gc.map(c=>short(c.ts)), [{label:"Green Score", data:gc.map(c=>c.green), borderColor:"#1D9E75", backgroundColor:"#1D9E75", pointRadius:4}], "Green Score");
+  makeQR($("#qrOne"), treeUrl(id), 160);
+  if($("#map")) drawMap($("#map"), summary(), id);
+}
+function pickStatus(btn){
+  document.querySelectorAll("button.seg").forEach(b=>b.classList.remove("on"));
+  btn.classList.add("on"); pickedStatus = btn.dataset.s; $("#hMsg").innerHTML = "";
+}
+async function saveHuman(id){
+  if(!pickedStatus){ $("#hMsg").innerHTML = '<p class="err">Choose a condition first.</p>'; return; }
+  $("#hMsg").innerHTML = '<p class="muted small">Saving…</p>';
+  const ok = await saveRow("check", {tree_id:id, status:pickedStatus, confidence:1, damage:$("#dmg").checked?"yes":"no", source:"Human", notes:$("#hNotes").value, green_score: pendingGreen==null ? "" : pendingGreen});
+  if(ok) route();
+}
+
+function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement("script"); s.src=src; s.onload=res; s.onerror=()=>rej(new Error("could not load "+src)); document.head.appendChild(s); }); }
+async function getModel(){
+  if(tmModel) return tmModel;
+  if(!tmLoading){
+    tmLoading = (async()=>{
+      if(typeof tf === "undefined") await loadScript("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.3.1/dist/tf.min.js");
+      if(typeof tmImage === "undefined") await loadScript("https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js");
+      const u = S.TM_MODEL_URL.replace(/\/?$/,"/");
+      tmModel = await tmImage.load(u+"model.json", u+"metadata.json");
+      return tmModel;
+    })();
+  }
+  return tmLoading;
+}
+async function runPhoto(ev, id){
+  const f = ev.target.files[0]; if(!f) return;
+  const out = $("#aiOut"), img = $("#photo"), mask = $("#mask");
+  out.innerHTML = '<p class="muted small">Measuring leaf greenness…</p>';
+  img.src = URL.createObjectURL(f); img.style.display = "block";
+  await new Promise(r=>{ if(img.complete && img.naturalWidth) r(); else img.onload = r; });
+  let g;
+  try{ g = greenScore(img); }catch(e){ out.innerHTML = `<p class="err">Couldn't read the photo: ${esc(e.message||e)}</p>`; return; }
+  mask.src = g.mask; mask.style.display = "block";
+  const prev = summary().find(x=>x.tree_id===id);
+  const change = prev && prev.green!=null ? g.score - prev.green : null;
+  const greenHtml = `<div class="ai-result"><span style="font-size:28px;color:var(--green)">${g.score}</span><span>Green Score</span>
+    ${change==null?"":`<span class="tag" style="${change<=-GREEN_DROP?"background:var(--red-soft);color:var(--red)":""}">${change>0?"+":""}${Math.round(change)} since last photo</span>`}</div>
+    <div class="probs">Right image: detected green leaf in bright green, inside the white frame.${g.yellow>=5?` Yellowing leaves: about ${g.yellow}% of the frame.`:""}${change!=null&&change<=-GREEN_DROP?" <b style=\"color:var(--red)\">Falling fast: inspect this sapling.</b>":""}</div>`;
+  if(!S.TM_MODEL_URL){
+    pendingGreen = g.score;
+    out.innerHTML = greenHtml + `<p class="muted small">Now choose the condition in Human check below and save. The Green Score is saved with it.</p>`;
+    return;
+  }
+  out.innerHTML = greenHtml + '<p class="muted small">Running AI check…</p>';
+  try{
+    const model = await getModel();
+    const preds = (await model.predict(img)).sort((a,b)=>b.probability-a.probability);
+    const top = preds[0], label = top.className.trim();
+    const status = top.probability < S.AI_THRESHOLD ? "Uncertain" : (["Healthy","Stressed","Dead"].includes(label) ? label : "Uncertain");
+    const conf = Math.round(top.probability*100)/100;
+    out.innerHTML = greenHtml + `<div class="ai-result">AI: ${pill(status)} ${status==="Uncertain"?'<span class="small muted">needs a human check</span>':""}</div>
+      <div class="probs">${preds.map(p=>`${esc(p.className)} ${Math.round(p.probability*100)}%`).join(" · ")}</div><p class="muted small">Saving…</p>`;
+    await saveRow("check", {tree_id:id, status, confidence:conf, damage:"no", source:"AI", notes:"", green_score:g.score});
+    out.querySelector("p.muted").textContent = "Saved to this sapling's history.";
+    setTimeout(route, 1800);
+  }catch(e){
+    pendingGreen = g.score;
+    out.innerHTML = greenHtml + `<p class="err">AI check failed (${esc(e.message||e)}). Choose the condition in Human check below; the Green Score is saved with it.</p>`;
+  }
+}
+
+function pageEvidence(){
+  const sm = summary();
+  const withData = sm.filter(s=>s.hasSensor);
+  const avg = (arr,k)=>{ const v = arr.map(x=>x[k]).filter(x=>x!=null); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null; };
+  const g = DB.readings.filter(r=>{ const s = DB.saplings.find(x=>x.tree_id===r.tree_id); return s && s.guard; });
+  const ng = DB.readings.filter(r=>{ const s = DB.saplings.find(x=>x.tree_id===r.tree_id); return s && !s.guard; });
+  const gm = avg(g,"m"), ngm = avg(ng,"m"), gt = avg(g,"t"), ngt = avg(ng,"t");
+  const surv = grp => { const a = sm.filter(grp); return a.length ? Math.round(a.filter(s=>s.status!=="Dead").length/a.length*100) : null; };
+  const gs = surv(s=>s.guard), ngs = surv(s=>!s.guard);
+  const avgGreen = grp => { const a = sm.filter(grp).map(s=>s.green).filter(v=>v!=null); return a.length ? Math.round(a.reduce((x,y)=>x+y,0)/a.length) : null; };
+  const gg = avgGreen(s=>s.guard), ngg = avgGreen(s=>!s.guard);
+  const dmgList = sm.filter(s=>s.damage).sort((a,b)=>b.damage-a.damage);
+  const col = (v, max, color, lbl, unit) => `<div class="col"><div class="num">${v==null?"—":fmt1(v)+unit}</div><div class="b" style="height:${v==null?0:Math.max(6, v/max*100)}%;background:${color}"></div><div class="lbl">${lbl}</div></div>`;
+  return `
+  <div class="pagehead"><div><h2>Evidence</h2><p>What the data shows about the palm-frond guard${DEMO?" (demo data)":""}</p></div></div>
+  <div class="card">
+    <h2>Does the palm-frond guard help?</h2>
+    <p class="sub">Average of all sensor readings, guarded vs unguarded saplings. ${DEMO?"(demo data)":""}</p>
+    ${gm==null||ngm==null ? `<p class="muted">Needs sensor readings from at least one guarded and one unguarded sapling.</p>` : `
+    <div class="grid g2">
+      <div><p class="small" style="margin:0"><b>Soil moisture</b></p><div class="ev">${col(gm,Math.max(gm,ngm),"#1D9E75","With guard","%")}${col(ngm,Math.max(gm,ngm),"#B4B2A9","No guard","%")}</div></div>
+      <div><p class="small" style="margin:0"><b>Soil temperature</b></p><div class="ev">${col(gt,Math.max(gt,ngt),"#EF9F27","With guard","°")}${col(ngt,Math.max(gt,ngt),"#B4B2A9","No guard","°")}</div></div>
+    </div>
+    <div class="finding">Guarded soil was <b>${fmt1(Math.abs(gm-ngm))} points ${gm>=ngm?"moister":"drier"}</b> and <b>${fmt1(Math.abs(gt-ngt))} °C ${gt<=ngt?"cooler":"warmer"}</b> on average.</div>`}
+  </div>
+
+  <div class="card">
+    <h2>Moisture over time</h2>
+    <p class="sub">Each line is one sapling with a sensor.</p>
+    ${withData.length ? `<div class="chartbox" style="height:260px"><canvas id="cAll"></canvas></div>` : `<p class="muted">No sensor readings yet.</p>`}
+  </div>
+
+  <div class="grid g2 stack">
+    <div class="card" style="margin:0">
+      <h2>Survival by setup</h2>
+      <p class="sub">Share of saplings still alive.</p>
+      <div class="grid g2">
+        <div class="metric"><div class="l">With guard</div><div class="v" style="color:var(--green)">${gs==null?"—":gs+"%"}</div></div>
+        <div class="metric"><div class="l">No guard</div><div class="v">${ngs==null?"—":ngs+"%"}</div></div>
+        <div class="metric"><div class="l">Green Score, guard</div><div class="v" style="color:var(--green)">${gg==null?"—":gg}</div></div>
+        <div class="metric"><div class="l">Green Score, no guard</div><div class="v">${ngg==null?"—":ngg}</div></div>
+      </div>
+    </div>
+    <div class="card" style="margin:0">
+      <h2>Vehicle damage hotspots</h2>
+      <p class="sub">Where off-road damage keeps happening.</p>
+      ${dmgList.length ? dmgList.map(s=>`<div class="hist"><b>${esc(s.name)}</b><span class="tag dmg">${s.damage} report${s.damage>1?"s":""}</span><span class="muted">${s.guard?"guarded":"no guard"}</span></div>`).join("") : `<p class="muted">No damage reported.</p>`}
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h2>Download data</h2>
+    <p class="sub">For your report and graphs.</p>
+    <div class="maptools"><button onclick="downloadCSV('readings')">${ic("download")}Sensor readings (CSV)</button><button onclick="downloadCSV('checks')">${ic("download")}Checks (CSV)</button></div>
+  </div>`;
+}
+function afterEvidence(){
+  const c = $("#cAll"); if(!c) return;
+  const ids = [...new Set(DB.readings.map(r=>r.tree_id))];
+  const times = [...new Set(DB.readings.map(r=>r.ts.getTime()))].sort((a,b)=>a-b);
+  const palette = ["#1D9E75","#B4B2A9","#378ADD","#EF9F27","#D4537E","#7F77DD"];
+  const sets = ids.map((id,i)=>{
+    const s = DB.saplings.find(x=>x.tree_id===id);
+    const map = new Map(DB.readings.filter(r=>r.tree_id===id).map(r=>[r.ts.getTime(), r.m]));
+    return {label:(s?s.name:id)+(s&&s.guard?" (guard)":""), data:times.map(t=>map.has(t)?map.get(t):null), borderColor:palette[i%palette.length], backgroundColor:palette[i%palette.length]};
+  });
+  lineChart(c, times.map(t=>short(new Date(t))), sets, "Moisture %");
+}
+function downloadCSV(kind){
+  let rows;
+  if(kind==="readings") rows = [["timestamp","tree_id","moisture_pct","soil_temp_c"], ...DB.readings.map(r=>[r.ts.toISOString(), r.tree_id, r.m, r.t])];
+  else rows = [["timestamp","tree_id","status","confidence","damage","source","notes","green_score"], ...DB.checks.map(c=>[c.ts.toISOString(), c.tree_id, c.status, c.conf, c.damage?"yes":"no", c.source, c.notes, c.green])];
+  const csv = rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download = "samar_watch_"+kind+".csv"; a.click();
+}
+
+function pageQR(){
+  const sm = summary();
+  return `
+  <div class="card noprint">
+    <h2>QR codes</h2>
+    <p class="sub">Print these and stick one on each guard. Scanning opens that sapling's page.</p>
+    <button class="primary" onclick="window.print()">${ic("printer")}Print QR codes</button>
+    ${location.protocol==="file:" ? `<p class="err">You're opening this file from your device, so QR codes won't work on other phones. Upload it to GitHub Pages first (see Settings).</p>` : ""}
+  </div>
+  <div class="qrgrid">${sm.map(s=>`<div class="qrcard"><div class="q" id="qr-${esc(s.tree_id)}"></div><b>${esc(s.tree_id)}</b><span class="small muted">${esc(s.name)}</span><div class="brandline">Samar Watch · scan to check this sapling</div></div>`).join("")}</div>`;
+}
+function afterQR(){ summary().forEach(s=>makeQR(document.getElementById("qr-"+s.tree_id), treeUrl(s.tree_id), 140)); }
+function makeQR(el, text, size){
+  if(!el) return;
+  if(typeof QRCode === "undefined"){ el.innerHTML = '<span class="muted small">QR library could not load.</span>'; return; }
+  el.innerHTML = ""; new QRCode(el, {text, width:size, height:size, correctLevel:QRCode.CorrectLevel.M});
+}
+
+function pageSettings(){
+  return `
+  <div class="card">
+    <h2>Connection status</h2>
+    <p class="sub">${DEMO ? "Demo mode: showing sample data. Connect your Google Sheet below or in the file's CONFIG." :
+      loadError ? `<span class="err">Could not load data: ${esc(loadError)}</span>` : `Connected. ${DB.saplings.length} saplings, ${DB.readings.length} readings, ${DB.checks.length} checks.`}</p>
+    <p class="small muted" style="margin:0">Last sensor reading: ${sensorState().last?when(sensorState().last):"none yet"}</p>
+  </div>
+  <div class="card">
+    <h2>Settings for this browser</h2>
+    <p class="sub">For testing. Phones that scan a QR code use the values written in the file's CONFIG section, so put the final values there before uploading.</p>
+    <label class="f">Google Apps Script URL</label><input id="sUrl" value="${esc(S.SCRIPT_URL)}" placeholder="https://script.google.com/macros/s/…/exec">
+    <label class="f">API key (secret word)</label><input id="sKey" value="${esc(S.API_KEY)}">
+    <label class="f">Teachable Machine model link</label><input id="sTm" value="${esc(S.TM_MODEL_URL)}" placeholder="https://teachablemachine.withgoogle.com/models/…/">
+    <label class="f">AI confidence threshold (0.5 – 0.95)</label><input id="sTh" type="number" step="0.05" min="0.5" max="0.95" value="${S.AI_THRESHOLD}">
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="primary" onclick="saveSettings()">Save and reload</button><button onclick="resetSettings()">Use file settings</button></div>
+    <div id="sMsg"></div>
+  </div>
+  <div class="card">
+    <h2>How the Samar Risk Index works</h2>
+    <p class="small">Risk = ${W.dry} × dry soil + ${W.heat} × heat + ${W.stress} × plant stress (0 = safe, 1 = critical)</p>
+    <ul class="small">
+      <li>Dry soil: ${M_WET}% moisture or more = 0, ${M_DRY}% or less = 1</li>
+      <li>Heat: ${T_COOL} °C soil or cooler = 0, ${T_HOT} °C or hotter = 1</li>
+      <li>Plant stress (last check): Healthy 0 · Uncertain 0.5 · Stressed 0.7 · Dead 1</li>
+      <li>Missing data counts as 0.5. High ≥ 0.6 · Medium ≥ 0.35</li>
+    </ul>
+    <h2 style="margin-top:14px">Green Score</h2>
+    <p class="small">Percentage of the photo's centre frame covered by healthy green leaf, using the Excess Green index (2G − R − B on normalised colours), a standard vegetation index for normal camera photos. It needs no AI training. A drop of ${GREEN_DROP}+ points between photos flags the sapling as declining. Take photos from the same spot and distance so scores are comparable.</p>
+    <p class="small muted">Weights were set by our team, not trained on real sapling deaths. The AI supports, and never replaces, human inspection. Short prototype tests show moisture and temperature differences, not long-term survival.</p>
+  </div>
+  <div class="card">
+    <h2>What makes Samar Watch different</h2>
+    <ul class="small">
+      <li><b>Survival, not planting counts:</b> the main number is trees alive.</li>
+      <li><b>Built for the desert:</b> guards made from discarded date-palm fronds, plus optional deep clay-pot (olla) watering.</li>
+      <li><b>Affordable at scale:</b> sensors on sample saplings, QR photo checks with AI for the rest.</li>
+      <li><b>Green Score:</b> a phone-photo leaf greenness index that spots declining saplings early, with no extra hardware.</li>
+      <li><b>Save First:</b> tells crews which saplings to help first, and shows why.</li>
+      <li><b>Off-road damage:</b> maps where vehicles keep damaging restoration sites.</li>
+    </ul>
+  </div>`;
+}
+function saveSettings(){
+  const th = num($("#sTh").value);
+  if(th==null || th<0.5 || th>0.95){ $("#sMsg").innerHTML = '<p class="err">Threshold must be between 0.5 and 0.95.</p>'; return; }
+  store("samarwatch.settings", JSON.stringify({SCRIPT_URL:$("#sUrl").value.trim(), API_KEY:$("#sKey").value.trim(), TM_MODEL_URL:$("#sTm").value.trim(), AI_THRESHOLD:th}));
+  location.reload();
+}
+function resetSettings(){ store("samarwatch.settings", null); location.reload(); }
+
+/* ---------------- router ---------------- */
+function route(){
+  killCharts();
+  if(map){ try{ map.remove(); }catch(e){} map = null; }
+  const h = location.hash || "#/";
+  const parts = h.replace(/^#\/?/,"").split("/");
+  const app = $("#app");
+  let key = parts[0] || "home", html, after = null;
+  const banner = DEMO ? `<div class="banner">${ic("alert")}<span>Demo mode: showing sample data. <a href="#/settings">Connect your sensor sheet</a> to see live readings.</span></div>`
+    : loadError ? `<div class="banner">${ic("alert")}<span>Couldn't refresh data (${esc(loadError)}). Showing the last data loaded.</span></div>` : "";
+  if(key==="tree" && parts[1]){ const id = decodeURIComponent(parts[1]); html = pageTree(id); after = ()=>afterTree(id); key = "saplings"; }
+  else if(key==="saplings"){ html = pageSaplings(); }
+  else if(key==="evidence"){ html = pageEvidence(); after = afterEvidence; }
+  else if(key==="qr"){ html = pageQR(); after = afterQR; }
+  else if(key==="settings"){ html = pageSettings(); }
+  else { key = "home"; html = pageHome(); after = afterHome; }
+  app.innerHTML = banner + html;
+  document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on", a.dataset.r===key));
+  updateHeader();
+  if(after) after();
+}
+
+async function start(){
+  const q = new URLSearchParams(location.search).get("tree");
+  if(q && !location.hash) history.replaceState(null, "", baseUrl() + "#/tree/" + encodeURIComponent(q));
+  await loadData();
+  route();
+  window.addEventListener("hashchange", ()=>{ route(); window.scrollTo(0,0); });
+  if(!DEMO) setInterval(async()=>{
+    const busy = document.activeElement && ["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName);
+    if(busy || document.hidden) return;
+    await loadData();
+    if(!/^#\/(settings|saplings$)/.test(location.hash) && !/^#\/tree/.test(location.hash)) route(); else updateHeader();
+  }, (Number(S.REFRESH_SECONDS)||60)*1000);
+}
+start();
+</script>
+</body>
+</html>
