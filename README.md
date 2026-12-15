@@ -14,5 +14,72 @@ Restoration teams in the Liwa desert plant native Ghaf and Samar saplings, but m
 - Rehab Kiani
 - Muntaha Ijaz
 
-## Status
-🚧 Project setup
+## Links
+- *Live app:* https://hehe3846.github.io/Samar-Watch/
+- *Demo video:* https://youtu.be/TnZBbGEOgV4
+
+## What works today
+- *Live soil readings:* an ESP32 with a soil-moisture sensor and a soil-temperature probe sends readings to a Google Sheet, which the app shows for each sapling.
+- *QR code per sapling:* scanning it opens that sapling's page.
+- *Human check:* anyone who scans can mark a sapling as healthy, stressed or dead.
+- *Green Score:* a phone photo is analysed for how much of the plant is healthy green (0 to 100). A drop of 10 points flags the sapling as declining.
+- *Vehicle damage reports:* reported in two taps.
+- *Samar Risk Index and Save First list:* combines soil dryness, heat and plant health to rank saplings by priority.
+- *Map, Evidence and Health pages:* saplings on a map, readings over time, and the risk breakdown.
+- *Palm-frond guard:* a woven guard placed around each sapling.
+
+## How it works
+Soil sensors → ESP32 → Wi-Fi → Google Apps Script → Google Sheet → Web app
+
+## Repository contents
+| Path | What it is |
+|---|---|
+| index.html | The Samar Watch web app (hosted on GitHub Pages) |
+| esp32/samar_watch_sensor.ino | Arduino code for the ESP32 sensor kit |
+| backend/apps_script.gs | Google Apps Script that saves and serves data from the Google Sheet |
+| images/ | Photos of the prototype, wiring and app |
+
+## Hardware
+- ESP32 DevKit (CP2102, 30-pin)
+- Soil-moisture sensor module (analog output)
+- DS18B20 waterproof soil-temperature probe
+- 4.7 kΩ resistor (pull-up for the DS18B20)
+- Breadboard and jumper wires
+- Micro-USB data cable and power bank
+- Woven palm-frond guard
+
+### Wiring
+| Part | Wire | ESP32 / breadboard |
+|---|---|---|
+| Moisture sensor | VCC | 3.3V (breadboard + rail) |
+| Moisture sensor | GND | GND |
+| Moisture sensor | A0 (analog out) | GPIO 34 |
+| DS18B20 probe | Red | 3.3V (breadboard + rail) |
+| DS18B20 probe | Black | GND |
+| DS18B20 probe | Yellow (data) | GPIO 4 |
+| 4.7 kΩ resistor | Between data and 3.3V | Breadboard |
+
+## Setup
+1. *Google Sheet:* create a Sheet with tabs saplings, readings and checks. Open *Extensions → Apps Script*, paste backend/apps_script.gs, set your own API_KEY, and deploy it as a web app.
+2. *App:* in index.html, set SCRIPT_URL and API_KEY in the CONFIG block.
+3. *ESP32:* in Arduino IDE, install *esp32 by Espressif Systems* and the *OneWire* and *DallasTemperature* libraries. In samar_watch_sensor.ino, set your Wi-Fi (2.4 GHz), SCRIPT_URL, API_KEY and TREE_IDS, then upload.
+4. *Calibrate:* read the raw moisture value in dry and wet soil from the Serial Monitor (115200 baud) and set DRY_RAW and WET_RAW.
+
+## Testing
+We tested the working prototype and app with two people outside our team:
+1. *Biology teacher* with a postgraduate qualification in Botany and research experience.
+2. *School Headmistress and former Eco Club head*, who tested the app on site.
+
+*What we learned*
+- Different native species need different amounts of water, so we plan species-specific moisture and temperature limits instead of one warning for all plants.
+- Tracking the Green Score over several weeks and comparing it with how the plant looks will make health checks more reliable.
+- The QR scan, health check and Save First list were quick to understand, which shows the app is suitable for eco club students and volunteers.
+- We upgraded our moisture sensor during testing and calibrated it in real dry and wet soil.
+
+*Notes:* the prototype was tested on stand-in plants, and the map locations are a simulation using real coordinates.
+
+## Future work
+- *LoRa radio and a solar-powered gateway* with a SIM card, so readings can be sent from the desert where there is no Wi-Fi, and stored if the signal drops.
+- *Buried clay olla pots* for sites without irrigation, to water roots slowly underground.
+- *Species-specific thresholds* for Ghaf, Samar and other native plants.
+- *Sealed, corrosion-resistant sensor casings* for long-term field use
