@@ -10,7 +10,7 @@ The owner of the Nad Al Dhahab reserve hosted our team and tested the Samar Watc
 Two people outside our team tested the prototype and app on site. Names are removed for privacy.
 
 ### Tester 1: Biology teacher, postgraduate in Botany
-[View letter (PDF)](Tester feedback 1.pdf)
+[View letter (PDF)](Tester%20feedback%201.pdf)
 
 ### Tester 2: Headmistress, former Eco Club head
-[View letter (PDF)](Tester feedback 2.pdf)
+[View letter (PDF)](Tester%20feedback%202.pdf)
