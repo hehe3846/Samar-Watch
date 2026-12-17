@@ -18,6 +18,7 @@ Restoration teams in the Liwa desert plant native Ghaf and Samar saplings, but n
 - *Live app:* https://hehe3846.github.io/Samar-Watch/
 - *Demo video:* https://youtu.be/TnZBbGEOgV4
 - Pitch deck: [Samar Watch pitch deck](Samar%20Watch%20pitch%20deck.pdf)
+- *Partnership video:* (https://youtu.be/WHP-n8ZhvWg)
 
 ## What works today
 - *Live soil readings:* an ESP32 with a soil-moisture sensor and a soil-temperature probe sends readings to a Google Sheet, which the app shows for each sapling.
