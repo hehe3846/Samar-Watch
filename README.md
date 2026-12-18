@@ -19,6 +19,13 @@ Restoration teams in the Liwa desert plant native Ghaf and Samar saplings, but n
 - *Demo video:* https://youtu.be/TnZBbGEOgV4
 - Pitch deck: [Samar Watch pitch deck](Samar%20Watch%20pitch%20deck.pdf)
 - *Partnership video:* [Watch here](https://youtu.be/WHP-n8ZhvWg)
+
+## How to try it
+1. Open the live app: https://hehe3846.github.io/Samar-Watch/
+2. Tap a sapling on the map or the Overview list to see its soil readings, Green Score and risk level.
+3. On a sapling's page, submit a human check, upload a plant photo to get a Green Score, or report vehicle damage.
+4. Open the Health page to see the Save First list.
+5. Watch the demo video to see the sensor kit sending live readings: https://youtu.be/TnZBbGEOgV4
   
 ## What works today
 - *Live soil readings:* an ESP32 with a soil-moisture sensor and a soil-temperature probe sends readings to a Google Sheet, which the app shows for each sapling.
@@ -87,6 +94,20 @@ We tested the working prototype and app with two people outside our team:
 - *Clearer sensor coverage:* We made it clearer how the sensors work: every sapling gets a QR code, but the soil sensors are only on some saplings or groups of saplings. This keeps the cost low.
 - *Researched existing tools:* We looked at other tools that already exist, like tree-tracking apps. They track trees by checking them by hand, while Samar Watch also protects the sapling, reads the soil live and shows which saplings to save first.
 - *README updates:* We added links to our demo video, pitch deck and partnership video, and fixed the problem statement so everything in it is accurate.
+
+## Cost and who runs it
+- *Sensor kit:* about AED [104.58] in total, made up of:
+  - ESP32 board: AED [28.99]
+  - Soil-moisture sensor: AED [20.00]
+  - DS18B20 temperature probe: AED [15.49]
+  - 4.7 kΩ resistor: AED [0.50]
+  - Breadboard: AED [9.70]
+  - Jumper wires: AED [19.19]
+  - Micro-USB cable: AED [10.00]
+  One kit can cover a cluster of saplings.
+- *Guard:* natural palm leaves plus reflective tape (AED [22.99]), so drivers can see the sapling at night.
+- *App and data:* free, running on Google Sheets and GitHub Pages.
+- *Who runs it:* restoration and planting teams install the guards and sensor kits; volunteers, eco clubs and farm owners scan QR codes during visits; team leaders use the Save First list to decide where to go first.
 
 ## Future work
 - *LoRa radio and a solar-powered gateway* with a SIM card, so readings can be sent from the desert where there is no Wi-Fi, and stored if the signal drops.
