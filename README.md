@@ -105,7 +105,7 @@ We tested the working prototype and app with two people outside our team:
   - Jumper wires: AED 19.19
   - Micro-USB cable: AED 10.00
 
-  One kit can cover a cluster of saplings.
+- One kit can cover a cluster of saplings.
 - *Guard:* natural palm leaves plus reflective tape (AED 22.99), so drivers can see the sapling at night.
 - *App and data:* free, running on Google Sheets and GitHub Pages.
 - *Who runs it:* restoration and planting teams install the guards and sensor kits; volunteers, eco clubs and farm owners scan QR codes during visits; team leaders use the Save First list to decide where to go first.
