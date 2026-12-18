@@ -80,6 +80,14 @@ We tested the working prototype and app with two people outside our team:
 
 *Notes:* the prototype was tested on stand-in plants, and the map locations are a simulation using real coordinates.
 
+## Changes since Milestone 3
+- *Partnership proof:* We added a partnership video from the owner of the Nad Al Dhahab reserve, where we tested our prototype on her Samar trees. We added Arabic and English subtitles to it. You can find it in the [media folder](media).
+- *Tester feedback:* We added letters from our two testers, a Biology teacher and our school's Headmistress. We removed their names for privacy.
+- *Pitch deck:* We made an 8-slide pitch deck and added it to the repo.
+- *Clearer sensor coverage:* We made it clearer how the sensors work: every sapling gets a QR code, but the soil sensors are only on some saplings or groups of saplings. This keeps the cost low.
+- *Researched existing tools:* We looked at other tools that already exist, like tree-tracking apps. They track trees by checking them by hand, while Samar Watch also protects the sapling, reads the soil live and shows which saplings to save first.
+- *README updates:* We added links to our demo video, pitch deck and partnership video, and fixed the problem statement so everything in it is accurate.
+
 ## Future work
 - *LoRa radio and a solar-powered gateway* with a SIM card, so readings can be sent from the desert where there is no Wi-Fi, and stored if the signal drops.
 - *Buried clay olla pots* for sites without irrigation, to water roots slowly underground.
