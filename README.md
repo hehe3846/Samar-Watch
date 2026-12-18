@@ -96,7 +96,7 @@ We tested the working prototype and app with two people outside our team:
 - *README updates:* We added links to our demo video, pitch deck and partnership video, and fixed the problem statement so everything in it is accurate.
 
 ## Cost and who runs it
-- *Sensor kit:* about AED [103.87] in total, made up of:
+- *Sensor kit:* about AED 103.87 in total, made up of:
   - ESP32 board: AED 28.99
   - Soil-moisture sensor: AED 20.00
   - DS18B20 temperature probe: AED 15.49
