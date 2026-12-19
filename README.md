@@ -44,10 +44,13 @@ Soil sensors → ESP32 → Wi-Fi → Google Apps Script → Google Sheet → Web
 ## Repository contents
 | Path | What it is |
 |---|---|
+| JUDGES.md | Guide for judges: proof, diagram, technical notes, novelty, what is real |
 | index.html | The Samar Watch web app (hosted on GitHub Pages) |
 | esp32/samar_watch_sensor.ino | Arduino code for the ESP32 sensor kit |
 | backend/apps_script.gs | Google Apps Script that saves and serves data from the Google Sheet |
-| images/ | Photos of the prototype, wiring and app |
+| images/ | Photos of the prototype and wiring |
+| media/ | Partnership video and tester letters |
+| Samar Watch pitch deck.pdf | Our pitch deck |
 
 ## Hardware
 - ESP32 DevKit (CP2102, 30-pin)
