@@ -19,6 +19,7 @@ Restoration teams in the Liwa desert plant native Ghaf and Samar saplings, but n
 - *Demo video:* https://youtu.be/TnZBbGEOgV4
 - Pitch deck: [Samar Watch pitch deck](Samar%20Watch%20pitch%20deck.pdf)
 - *Partnership video:* [Watch here](https://youtu.be/WHP-n8ZhvWg)
+- *For judges:* [JUDGES.md](JUDGES.md)
 
 ## How to try it
 1. Open the live app: https://hehe3846.github.io/Samar-Watch/
